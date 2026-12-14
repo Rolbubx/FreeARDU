@@ -13,6 +13,7 @@
 #include "../../drivers/drivers.h"
 #include "../../bitmaps/bmp.h"
 #include "../../bitmaps/sample.h"
+#include "../../bitmaps/wallpaper.h"
 #include "../../drivers/hooks.h"
 #include "../../memory/memory.h"
 #include <stdint.h>
@@ -591,6 +592,12 @@ void display_splash() {
 
     uart_puts("\r\n[ 100% ] Initialization Complete. READY.\r\n");
     uart_puts("\r\nWelcome to FreeARDU DOSUart mode. Type HELP for commands.\r\n");
+
+    // Desktop wallpaper once the splash and loading steps are done
+    if (display_get_width() > 0) {
+        bmp_draw(0, 0, wallpaper_bmp, wallpaper_bmp_len);
+        display_flush();
+    }
 }
 
 

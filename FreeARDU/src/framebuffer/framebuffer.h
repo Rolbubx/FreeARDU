@@ -2,8 +2,8 @@
 #define DISPLAY_DRIVER_H
 
 #include <stdint.h>
-#include "../DisplayDetector/DisplayDetector.h"
-#include "../ThirdParty/Ugui/ugui.h"
+#include "../displaydetector/displaydetector.h"
+#include "../thirdparty/ugui/ugui.h"
 
 // Hardware display driver for FreeARDU
 // Handles low-level display initialization and buffer flushing

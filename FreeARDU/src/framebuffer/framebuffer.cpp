@@ -1,6 +1,6 @@
-#include "Framebuffer.h"
-#include "../Infos/Infos.h"
-#include "../Hardware/GpioBareMetal.h"
+#include "framebuffer.h"
+#include "../infos/infos.h"
+#include "../hardware/gpiobaremetal.h"
 #include <stdint.h>
 #include <stddef.h>
 

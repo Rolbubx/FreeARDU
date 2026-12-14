@@ -1,5 +1,5 @@
-#include "Process.h"
-#include "../Uart/UartPutchar.h"
+#include "process.h"
+#include "../uart/uartputchar.h"
 #include <string.h>
 
 // Process table

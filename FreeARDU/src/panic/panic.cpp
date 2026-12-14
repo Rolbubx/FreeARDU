@@ -1,9 +1,9 @@
-#include "Panic.h"
+#include "panic.h"
 
 #include <cstdint>
 
-#include "../Memory/memory.h"
-#include "../Uart/UartPutchar.h"
+#include "../memory/memory.h"
+#include "../uart/uartputchar.h"
 
 #ifndef PANIC_AUTO_RESTART
 #define PANIC_AUTO_RESTART false

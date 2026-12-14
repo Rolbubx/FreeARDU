@@ -1,15 +1,15 @@
 #ifdef FREEARDU_BARE_METAL
-#include "../../Infos/Infos.h"
-#include "../../Framebuffer/FramebufferApi.h"
-#include "../../ThirdParty/Ugui/ugui.h"
-#include "../../DisplayDetector/DisplayDetector.h"
-#include "../../Api/Api.h"
-#include "../../Uart/UartPutchar.h"
-#include "../../Panic/Panic.h"
-#include "../../Command/Command.h"
-#include "../../Bios/Bios.h"
-#include "../../Process/Process.h"
-#include "../../Hardware/GpioBareMetal.h"
+#include "../../infos/infos.h"
+#include "../../framebuffer/framebufferapi.h"
+#include "../../thirdparty/ugui/ugui.h"
+#include "../../displaydetector/displaydetector.h"
+#include "../../api/api.h"
+#include "../../uart/uartputchar.h"
+#include "../../panic/panic.h"
+#include "../../command/command.h"
+#include "../../bios/bios.h"
+#include "../../process/process.h"
+#include "../../hardware/gpiobaremetal.h"
 #include <stdint.h>
 #include <stdbool.h>
 

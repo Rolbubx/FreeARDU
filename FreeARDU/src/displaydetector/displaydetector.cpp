@@ -1,6 +1,6 @@
-#include "DisplayDetector.h"
-#include "../Hardware/GpioBareMetal.h"
-#include "../Infos/Infos.h"
+#include "displaydetector.h"
+#include "../hardware/gpiobaremetal.h"
+#include "../infos/infos.h"
 
 // Stubs for bare-metal if Arduino is missing
 #ifdef FREEARDU_BARE_METAL

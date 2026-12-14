@@ -1,5 +1,5 @@
-#include "Command.h"
-#include "../Uart/UartPutchar.h"
+#include "command.h"
+#include "../uart/uartputchar.h"
 #include <string.h>
 
 // Maximum number of commands

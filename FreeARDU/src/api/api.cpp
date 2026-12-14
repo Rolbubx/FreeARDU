@@ -1,5 +1,5 @@
-#include "Api.h"
-#include "../Uart/UartPutchar.h"
+#include "api.h"
+#include "../uart/uartputchar.h"
 
 // Hardware specific addresses for i.MX RT1060 (Example)
 // GPIO1 base: 0x401B8000

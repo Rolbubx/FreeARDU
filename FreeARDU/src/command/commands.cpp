@@ -1,11 +1,11 @@
-#include "Command.h"
-#include "../Uart/UartPutchar.h"
-#include "../Bios/Bios.h"
-#include "../Process/Process.h"
-#include "../Api/Api.h"
-#include "../Framebuffer/Framebuffer.h"
-#include "../DisplayDetector/DisplayDetector.h"
-#include "../Panic/Panic.h"
+#include "command.h"
+#include "../uart/uartputchar.h"
+#include "../bios/bios.h"
+#include "../process/process.h"
+#include "../api/api.h"
+#include "../framebuffer/framebuffer.h"
+#include "../displaydetector/displaydetector.h"
+#include "../panic/panic.h"
 #include <string.h>
 #include <stdlib.h>
 

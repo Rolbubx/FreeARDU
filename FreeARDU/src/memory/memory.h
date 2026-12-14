@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "../Infos/Infos.h"
+#include "../infos/infos.h"
 
 #ifdef __cplusplus
 extern "C" {

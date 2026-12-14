@@ -1,5 +1,5 @@
-#include "Bios.h"
-#include "../Uart/UartPutchar.h"
+#include "bios.h"
+#include "../uart/uartputchar.h"
 #include <string.h>
 #include <stdlib.h>
 

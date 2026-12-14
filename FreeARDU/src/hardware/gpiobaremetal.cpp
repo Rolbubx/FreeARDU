@@ -1,4 +1,4 @@
-#include "GpioBareMetal.h"
+#include "gpiobaremetal.h"
 #include <stdint.h>
 
 #ifdef FREEARDU_BARE_METAL

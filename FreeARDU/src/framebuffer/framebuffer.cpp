@@ -62,7 +62,11 @@ int DisplayDriver::startHardware() {
 
     active_ops = NULL;
     if (screenInfo.type == SCREEN_SPI_DISPLAY) {
+#if FREEARDU_SPI_CONTROLLER == 2
+        active_ops = &st7789_ops;
+#else
         active_ops = &ili9341_ops;
+#endif
         if (active_ops->init(&screenInfo) != 0) {
             active_ops = NULL;
             return -3;

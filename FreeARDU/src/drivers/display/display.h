@@ -33,6 +33,7 @@ typedef struct display_ops {
 
 // Built-in controllers
 extern const display_ops_t ili9341_ops;   // ILI9341-compatible SPI TFT
+extern const display_ops_t st7789_ops;    // ST7789 SPI TFT
 
 #ifdef __cplusplus
 }

@@ -27,9 +27,20 @@ extern volatile bool isKernelStopping;
 // 0: no display, 1: SPI TFT, 2: parallel TFT
 #define FREEARDU_FORCE_SCREEN_TYPE 0
 
-// The SPI implementation targets ILI9341-compatible 320x240 controllers.
+// Controller used when a SPI TFT is detected:
+// 1: ILI9341 (320x240), 2: ST7789 (set the size below to the panel's size)
+#define FREEARDU_SPI_CONTROLLER 1
+
+// Display size. ILI9341 defaults to 320x240.
 #define FREEARDU_DISPLAY_WIDTH  320
 #define FREEARDU_DISPLAY_HEIGHT 240
+
+// ST7789 only: memory access control value (0x00 = default orientation) and
+// the window offset of the panel inside the controller RAM. Many 240x240 and
+// 135x240 modules need a non-zero offset.
+#define FREEARDU_ST7789_MADCTL   0x00
+#define FREEARDU_ST7789_X_OFFSET 0
+#define FREEARDU_ST7789_Y_OFFSET 0
 
 // Hardware Pin Definitions (i.MX RT1060 LPSPI4)
 #define LPSPI4_SCK_PIN  13

@@ -22,7 +22,7 @@ This is **not** a generic framework or a finished product: it's a personal proje
 
 To be upfront about the current limitations:
 
-- **The supported real display path is an ILI9341-compatible 320x240 SPI TFT.** It uses GPIO1 bit-banged SPI with explicit CS/DC/RST control and RGB565 frame transfers. The wiring is configured in `FreeARDU/src/infos/infos.h`; other controllers and parallel panels still need their own drivers.
+- **The supported real display paths are ILI9341 (320x240) and ST7789 SPI TFTs.** It uses GPIO1 bit-banged SPI with explicit CS/DC/RST control and RGB565 frame transfers. The wiring and controller are configured in `FreeARDU/src/infos/infos.h`; other controllers and parallel panels still need their own drivers.
 - **Only one board is supported** (i.MX RT1060 EVK). Nothing is tested or guaranteed on other Cortex-M7 targets, despite the architecture being designed to be portable in theory.
 - **Physical validation is still required** on the target panel and wiring; the firmware build alone cannot validate electrical connections.
 - **This is not comparable to CMSIS or a vendor HAL** (like ST's HAL): those layers are validated across dozens of chip families, with years of field feedback and real error handling. FreeARDU is a learning starting point, not an alternative to those tools.
@@ -74,7 +74,7 @@ FreeARDU_OT_ACCNT/
         │   ├── hooks.h/.c      # Startup, shutdown and draw hooks
         │   ├── drivers.h/.c    # Built-in driver registration
         │   ├── pin/            # Pin driver (the only code touching GPIO)
-        │   └── display/        # Display controller interface + ILI9341
+        │   └── display/        # Display controller interface, shared SPI layer, ILI9341, ST7789
         │
         │ ── Graphics ──────────────────────────────────────
         ├── framebuffer/        # Pixel buffer + flush API
@@ -138,7 +138,7 @@ Every piece of hardware control is a **driver** (`driver_t`) with a `startup()` 
 - **Hooks** (`drivers/hooks.h`), up to 8 per event:
   - `hook_on_startup(fn)` / `hook_on_shutdown(fn)`: called with the driver that started or is about to stop.
   - `hook_on_draw(fn)`: called for every pixel drawn, with `(x, y, color)`. It returns the colour to store, so hooks can chain.
-- **Display controllers** implement `display_ops_t` (`drivers/display/display.h`). The framebuffer picks one from the detected screen. ILI9341 is the only one for now.
+- **Display controllers** implement `display_ops_t` (`drivers/display/display.h`). ILI9341 and ST7789 are built in, and they share the SPI layer in `drivers/display/spi_tft.c`. The controller is chosen with `FREEARDU_SPI_CONTROLLER` in `infos/infos.h`.
 
 ```c
 #include "drivers/driver.h"

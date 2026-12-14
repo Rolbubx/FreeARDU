@@ -13,6 +13,7 @@ extern "C" {
 void gpio_init(void);
 
 void gpio_configure_output(int pin, bool initial_high);
+void gpio_configure_input(int pin);
 void gpio_write(int pin, bool high);
 bool gpio_read(int pin);
 

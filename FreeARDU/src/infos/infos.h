@@ -41,6 +41,11 @@ extern volatile bool isKernelStopping;
 #define FREEARDU_KBD_CLK_PIN  14
 #define FREEARDU_KBD_DATA_PIN 15
 
+// PS/2 mouse wiring (GPIO1 pins 16 and 17)
+// PS/2 lines are open-drain: the board needs pull-ups (about 4.7 kOhm) to 3.3 V
+#define FREEARDU_MOUSE_CLK_PIN  16
+#define FREEARDU_MOUSE_DATA_PIN 17
+
 // Display size. ILI9341 defaults to 320x240.
 #define FREEARDU_DISPLAY_WIDTH  320
 #define FREEARDU_DISPLAY_HEIGHT 240

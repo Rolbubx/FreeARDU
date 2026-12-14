@@ -1,5 +1,6 @@
 #include "keyboard.h"
 #include "../pin/pin.h"
+#include "../ps2/ps2.h"
 #include "../../infos/infos.h"
 #include <stddef.h>
 
@@ -101,34 +102,14 @@ static void handle_scancode(uint8_t sc) {
 }
 
 // ------------------------------------------------------------------
-// Frame decoding: 11 bits per byte = start(0), 8 data bits LSB first,
-// odd parity, stop(1). Bits arrive on falling CLK edges.
+// Frames come from the shared PS/2 receiver (drivers/ps2)
 // ------------------------------------------------------------------
-static uint16_t frame;
-static uint8_t  frame_bits;
-
-static void frame_complete(uint16_t f) {
-    bool start = (f & 1u) == 0;
-    bool stop = (f >> 10) & 1u;
-    uint8_t byte = (uint8_t)((f >> 1) & 0xFF);
-    bool parity = (f >> 9) & 1u;
-
-    // Odd parity: data bits plus parity bit must contain an odd number of ones
-    uint8_t ones = 0;
-    for (uint8_t i = 0; i < 8; i++) ones += (byte >> i) & 1u;
-    bool parity_ok = ((ones + (parity ? 1 : 0)) & 1u) == 1u;
-
-    if (!start || !stop || !parity_ok) return;   // corrupt frame, dropped
-    handle_scancode(byte);
-}
+static ps2_rx_t rx;
 
 void keyboard_clock_bit(bool data_bit) {
-    frame |= (uint16_t)((data_bit ? 1u : 0u) << frame_bits);
-    frame_bits++;
-    if (frame_bits == 11) {
-        frame_complete(frame);
-        frame = 0;
-        frame_bits = 0;
+    uint8_t byte;
+    if (ps2_rx_feed(&rx, data_bit, &byte)) {
+        handle_scancode(byte);
     }
 }
 
@@ -138,8 +119,7 @@ void keyboard_on_clock_falling(void) {
 
 void keyboard_reset(void) {
     q_head = q_tail = q_count = 0;
-    frame = 0;
-    frame_bits = 0;
+    ps2_rx_reset(&rx);
     shift_down = false;
     next_is_break = false;
     next_is_extended = false;

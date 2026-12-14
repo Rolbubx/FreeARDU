@@ -176,6 +176,14 @@ int gpio_pin_count(void) {
     return (int)(sizeof(pinInfo) / sizeof(pinInfo[0]));
 }
 
+void gpio_configure_input(int pin) {
+    if (pin < 0 || pin >= (int)(sizeof(pinInfo) / sizeof(pinInfo[0]))) {
+        return;
+    }
+    configure_gpio_input_pull_down(pin);
+    *pinInfo[pin].gdir_reg &= ~pinInfo[pin].mask;
+}
+
 void gpio_write(int pin, bool high) {
     if (pin < 0 || pin >= (int)(sizeof(pinInfo) / sizeof(pinInfo[0]))) {
         return;

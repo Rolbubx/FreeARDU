@@ -139,6 +139,7 @@ Every piece of hardware control is a **driver** (`driver_t`) with a `startup()` 
   - `hook_on_startup(fn)` / `hook_on_shutdown(fn)`: called with the driver that started or is about to stop.
   - `hook_on_draw(fn)`: called for every pixel drawn, with `(x, y, color)`. It returns the colour to store, so hooks can chain.
 - **Keyboard**: a PS/2 keyboard on `FREEARDU_KBD_CLK_PIN` / `FREEARDU_KBD_DATA_PIN` (`infos/infos.h`). `keyboard_read()` returns key events (ASCII, or `KEY_*` for Enter, Backspace, Esc, Tab and the arrows). The GPIO interrupt on CLK calls `keyboard_on_clock_falling()`.
+- **Mouse**: a PS/2 mouse on `FREEARDU_MOUSE_CLK_PIN` / `FREEARDU_MOUSE_DATA_PIN`. `mouse_read()` returns `mouse_event_t` (relative `dx`/`dy`, `dy` positive downwards, and the button mask). At startup the driver sends "enable data reporting" (0xF4). Both keyboard and mouse use the shared PS/2 framing in `drivers/ps2/`. Both lines are open-drain and need external pull-ups (about 4.7 kΩ) to 3.3 V.
 - **Display controllers** implement `display_ops_t` (`drivers/display/display.h`). ILI9341 and ST7789 are built in, and they share the SPI layer in `drivers/display/spi_tft.c`. The controller is chosen with `FREEARDU_SPI_CONTROLLER` in `infos/infos.h`.
 
 ```c

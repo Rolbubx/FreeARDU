@@ -54,6 +54,12 @@ int pin_set_output(int pin, bool initial_high) {
     return 0;
 }
 
+int pin_set_input(int pin) {
+    if (!valid(pin) || owners[pin] == NULL) return -1;
+    gpio_configure_input(pin);
+    return 0;
+}
+
 void pin_write(int pin, bool high) {
     gpio_write(pin, high);
 }

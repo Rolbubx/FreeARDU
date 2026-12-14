@@ -27,6 +27,9 @@ const char *pin_owner(int pin);
 // Configure as output with an initial level (pin must be claimed first).
 int  pin_set_output(int pin, bool initial_high);
 
+// Switch a claimed pin to input (used for open-drain lines such as PS/2).
+int  pin_set_input(int pin);
+
 // Drive an output pin (any pin, claimed or not).
 void pin_write(int pin, bool high);
 

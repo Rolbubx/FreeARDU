@@ -540,6 +540,13 @@ void display_splash() {
                     UG_DrawLine(0, 0, (UG_S16)display_get_width(), (UG_S16)display_get_height(), C_RED);
                     UG_DrawLine(0, (UG_S16)display_get_height(), (UG_S16)display_get_width(), 0, C_RED);
                     display_flush();
+#if FREEARDU_DISPLAY_SIM
+                    // Simulation demo: a small filled circle with an outline, on a clean screen
+                    UG_FillScreen(C_BLACK);
+                    UG_FillCircle(160, 120, 40, C_YELLOW);
+                    UG_DrawCircle(160, 120, 40, C_RED);
+                    display_flush();
+#endif
                 } else {
                     // Optional: Panic if FB init is required
                     // kernel_panic("H/0x01", "Framebuffer Initialization Failed");

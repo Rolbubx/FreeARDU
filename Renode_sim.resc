@@ -1,16 +1,18 @@
 # Simulation: runs the mimxrt1060_evk_sim firmware in Renode.
-# Frames are sent over LPUART1 to a socket on port 3456.
+# Renode has no i.MX RT1060 board, so the closest one (RT1064, same LPUART and
+# core) is used. Frames are sent over LPUART1 to a raw pseudo-terminal at /tmp/freeardu-display.
 # Then, on the host:  python3 tools/sim_window.py
 #   (build first:  pio run -e mimxrt1060_evk_sim)
 
-mach create "mimxrt1060"
-machine LoadPlatformDescription @platforms/boards/mimxrt1060_evk.repl
+mach create "mimxrt1060_sim"
+machine LoadPlatformDescription @renode/imxrt1060_sim.repl
 
-emulation CreateServerSocketTerminal 3456 "display"
+emulation CreateUartPtyTerminal "display" "/tmp/freeardu-display"
 connector Connect sysbus.lpuart1 display
 
 sysbus LoadELF @.pio/build/mimxrt1060_evk_sim/firmware.elf
-cpu PC `sysbus GetSymbolAddress "reset_handler"`
+# The vector table is in flash at 0x60000000 (first section of the ELF)
+sysbus.cpu VectorTableOffset 0x60000000
 showAnalyzer sysbus.lpuart1
 start
 log "Simulation running. Start tools/sim_window.py to see the screen."

@@ -23,6 +23,7 @@ static uint8_t sandbox_stack[SANDBOX_STACK_SIZE]
 static volatile uint32_t sandbox_active;
 volatile bool isKernelStopping = false;
 static KernelStoppingHook stopping_hook;
+static void smart_ptr_cleanup(void);
 
 void kernel_register_stopping_hook(KernelStoppingHook hook)
 {
@@ -36,6 +37,7 @@ void kernel_mark_stopping(void)
     }
 
     isKernelStopping = true;
+    smart_ptr_cleanup();
     if (stopping_hook != NULL) {
         stopping_hook();
     }
@@ -254,26 +256,27 @@ void memcopy(size_t size, void *dst, const void *src)
 }
 
 
-auto smart_ptr_list = {
+#define SMART_PTR_MAX 32
 
-}; // smart_ptr_list
+static void *smart_ptr_list[SMART_PTR_MAX];
+static uint32_t smart_ptr_count;
 
-void cleanup(void *ptr) {
-    for (int i = 0; i < smart_ptr_list.size(); i++) {
-        if (smart_ptr_list[i] == ptr) {
-            memfree(ptr, sizeof(ptr));
-        }
+// Frees every pointer registered with smart_ptr(). Runs when the kernel stops.
+static void smart_ptr_cleanup(void)
+{
+    for (uint32_t i = 0u; i < smart_ptr_count; i++) {
+        memfree(smart_ptr_list[i], sizeof(void *));
     }
-    smart_ptr_list.remove(ptr);
+    smart_ptr_count = 0u;
 }
-void smart_ptr(void *ptr) {
+
+void smart_ptr(void *ptr)
+{
     if (ptr == NULL || NULL_PTR == ptr) {
         return;
     }
 
-    // detects when the kernel is stopped
-    smart_ptr_list.push_back(ptr);
-
+    if (smart_ptr_count < SMART_PTR_MAX) {
+        smart_ptr_list[smart_ptr_count++] = ptr;
+    }
 }
-
-kernel_register_stopping_hook(cleanup);

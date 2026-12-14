@@ -2,10 +2,10 @@
 """FreeARDU screen simulator: shows the frames the firmware sends over UART.
 
 Run the simulation firmware in Renode (see Renode_sim.resc), which exposes
-the UART as a socket on port 3456, then:
+the UART as a pseudo-terminal at /tmp/freeardu-display, then:
 
-    python3 tools/sim_window.py            # connects to localhost:3456
-    python3 tools/sim_window.py --port 3456 --zoom 2
+    python3 tools/sim_window.py                        # reads /tmp/freeardu-display
+    python3 tools/sim_window.py --pty /tmp/freeardu-display --zoom 2
 
 Frame format (sent by drivers/display/sim.c):
     "FRAM" | width (u16 LE) | height (u16 LE) | width*height RGB565 pixels
@@ -13,10 +13,12 @@ Frame format (sent by drivers/display/sim.c):
 Other UART text is skipped.
 """
 import argparse
+import os
 import queue
-import socket
 import struct
 import threading
+import time
+import tty
 
 MAGIC = b"FRAM"
 
@@ -56,12 +58,23 @@ def rgb565_to_ppm(w, h, data):
     return b"P6 %d %d 255\n" % (w, h) + bytes(out)
 
 
-def socket_chunks(sock):
-    while True:
-        chunk = sock.recv(65536)
-        if not chunk:
-            return
-        yield chunk
+def pty_chunks(path, timeout=30.0):
+    """Raw bytes from Renode's pseudo-terminal (no telnet escaping)."""
+    deadline = time.monotonic() + timeout
+    while not os.path.exists(path):
+        if time.monotonic() > deadline:
+            raise SystemExit(f"{path} does not exist: start Renode first (Renode_sim.resc)")
+        time.sleep(0.2)
+    fd = os.open(path, os.O_RDWR | os.O_NOCTTY)
+    tty.setraw(fd)
+    try:
+        while True:
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                return
+            yield chunk
+    finally:
+        os.close(fd)
 
 
 def main():
@@ -71,16 +84,14 @@ def main():
         raise SystemExit("tkinter is missing: install python3-tk (Debian/Ubuntu) or use the Python from python.org")
 
     ap = argparse.ArgumentParser(description="FreeARDU screen simulator")
-    ap.add_argument("--host", default="localhost")
-    ap.add_argument("--port", type=int, default=3456)
+    ap.add_argument("--pty", default="/tmp/freeardu-display")
     ap.add_argument("--zoom", type=int, default=2)
     args = ap.parse_args()
 
-    sock = socket.create_connection((args.host, args.port))
     frames = queue.Queue()
 
     def reader():
-        for w, h, data in read_frames(socket_chunks(sock)):
+        for w, h, data in read_frames(pty_chunks(args.pty)):
             # keep only the newest frame if the window is behind
             while not frames.empty():
                 try:

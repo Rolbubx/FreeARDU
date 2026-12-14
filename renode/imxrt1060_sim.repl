@@ -1,0 +1,7 @@
+// FreeARDU simulation board: the RT1064 EVK (closest model Renode has to the
+// i.MX RT1060 EVK), plus the external flash window the firmware links at
+// 0x60000000 (see imxrt1060.ld).
+using "platforms/boards/mimxrt1064_evk.repl"
+
+flash60: Memory.MappedMemory @ sysbus 0x60000000
+    size: 0x800000

@@ -37,6 +37,10 @@ extern volatile bool isKernelStopping;
 // 1: ILI9341 (320x240), 2: ST7789 (set the size below to the panel's size)
 #define FREEARDU_SPI_CONTROLLER 1
 
+// PS/2 keyboard wiring (GPIO2 pins 14 and 15, free on the EVK header)
+#define FREEARDU_KBD_CLK_PIN  14
+#define FREEARDU_KBD_DATA_PIN 15
+
 // Display size. ILI9341 defaults to 320x240.
 #define FREEARDU_DISPLAY_WIDTH  320
 #define FREEARDU_DISPLAY_HEIGHT 240

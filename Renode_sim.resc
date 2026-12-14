@@ -1,0 +1,16 @@
+# Simulation: runs the mimxrt1060_evk_sim firmware in Renode.
+# Frames are sent over LPUART1 to a socket on port 3456.
+# Then, on the host:  python3 tools/sim_window.py
+#   (build first:  pio run -e mimxrt1060_evk_sim)
+
+mach create "mimxrt1060"
+machine LoadPlatformDescription @platforms/boards/mimxrt1060_evk.repl
+
+emulation CreateServerSocketTerminal 3456 "display"
+connector Connect sysbus.lpuart1 display
+
+sysbus LoadELF @.pio/build/mimxrt1060_evk_sim/firmware.elf
+cpu PC `sysbus GetSymbolAddress "reset_handler"`
+showAnalyzer sysbus.lpuart1
+start
+log "Simulation running. Start tools/sim_window.py to see the screen."

@@ -48,6 +48,20 @@ void DisplayDriver::detectSize() {
 }
 
 int DisplayDriver::startHardware() {
+#if FREEARDU_DISPLAY_SIM
+    // Simulation: no detection, the size comes from the config
+    screenInfo.type = SCREEN_UNKNOWN;
+    screenInfo.canDraw = true;
+    screenInfo.width = FREEARDU_DISPLAY_WIDTH;
+    screenInfo.height = FREEARDU_DISPLAY_HEIGHT;
+    width = FREEARDU_DISPLAY_WIDTH;
+    height = FREEARDU_DISPLAY_HEIGHT;
+    active_ops = &sim_ops;
+    if (active_ops->init(&screenInfo) != 0) {
+        active_ops = NULL;
+        return -3;
+    }
+#else
     screenInfo = DETECT_SCRN();
 
     if (!screenInfo.canDraw && screenInfo.type != SCREEN_NONE) {
@@ -72,6 +86,7 @@ int DisplayDriver::startHardware() {
             return -3;
         }
     }
+#endif
 
     UG_Init(&gui, drawPixelCallback, (UG_S16)width, (UG_S16)height);
     UG_FillScreen(C_BLACK);

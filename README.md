@@ -169,6 +169,18 @@ driver_t led_driver = {"led", led_pins, 1, led_start, led_stop, NULL, DRIVER_STA
 
 At boot, `main()` calls `drivers_init()` then `driver_start_all()`. Stopping (the kernel stopping hook, see `memory/memory.h`) calls `driver_stop_all()`, in reverse order.
 
+## Screen simulation (no hardware)
+
+The `mimxrt1060_evk_sim` PlatformIO env builds the firmware with `FREEARDU_DISPLAY_SIM=1`. Then the display is a simulated screen: each flushed frame goes out over the UART, and `tools/sim_window.py` opens a window on your computer to show it. The rest of the firmware runs unchanged under Renode.
+
+```bash
+pio run -e mimxrt1060_evk_sim          # build the simulation firmware
+renode Renode_sim.resc                 # run it; UART is exposed on port 3456
+python3 tools/sim_window.py            # open the window (needs python3-tk)
+```
+
+Frames are sent once per `display_flush()`, not per pixel: one UART message per pixel would be far too slow. The window size is `FREEARDU_DISPLAY_WIDTH/HEIGHT` in `infos/infos.h`.
+
 ## Minimal example
 
 ```cpp

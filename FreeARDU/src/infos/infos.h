@@ -27,6 +27,12 @@ extern volatile bool isKernelStopping;
 // 0: no display, 1: SPI TFT, 2: parallel TFT
 #define FREEARDU_FORCE_SCREEN_TYPE 0
 
+// Simulation mode (set by the mimxrt1060_evk_sim PlatformIO env): no screen
+// detection, frames are sent over the UART to tools/sim_window.py
+#ifndef FREEARDU_DISPLAY_SIM
+#define FREEARDU_DISPLAY_SIM 0
+#endif
+
 // Controller used when a SPI TFT is detected:
 // 1: ILI9341 (320x240), 2: ST7789 (set the size below to the panel's size)
 #define FREEARDU_SPI_CONTROLLER 1

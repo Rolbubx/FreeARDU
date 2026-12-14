@@ -19,19 +19,20 @@
 
 // GPIO register offsets
 #define GPIO_GDIR_OFFSET    0x04
-#define GPIO_PDIR_OFFSET    0x00
-#define GPIO_IOx_DR_OFFSET  0x00  // Data register
-#define GPIO_IOx_GDR_OFFSET 0x00  // GDIR (same offset)
+#define GPIO_DR_OFFSET      0x00  // Data register (output value)
+#define GPIO_PSR_OFFSET     0x08  // Pin status register (input value, read-only)
 
 // Pad Control register base (per GPIO bank)
 // ============================================================
 // GPIO Register Access Macros
 // ============================================================
 #define GPIO1_GDIR (*(volatile uint32_t*)(GPIO1_BASE_ADDR + GPIO_GDIR_OFFSET))
-#define GPIO1_PDIR (*(volatile uint32_t*)(GPIO1_BASE_ADDR + GPIO_PDIR_OFFSET))
+#define GPIO1_DR   (*(volatile uint32_t*)(GPIO1_BASE_ADDR + GPIO_DR_OFFSET))
+#define GPIO1_PSR  (*(volatile uint32_t*)(GPIO1_BASE_ADDR + GPIO_PSR_OFFSET))
 
 #define GPIO2_GDIR (*(volatile uint32_t*)(GPIO2_BASE_ADDR + GPIO_GDIR_OFFSET))
-#define GPIO2_PDIR (*(volatile uint32_t*)(GPIO2_BASE_ADDR + GPIO_PDIR_OFFSET))
+#define GPIO2_DR   (*(volatile uint32_t*)(GPIO2_BASE_ADDR + GPIO_DR_OFFSET))
+#define GPIO2_PSR  (*(volatile uint32_t*)(GPIO2_BASE_ADDR + GPIO_PSR_OFFSET))
 
 // ============================================================
 // Pin Mapping for MIMXRT1060 EVK Arduino Header
@@ -48,33 +49,34 @@
 // Combined mapping: Arduino pin -> GPIO bank and pin
 typedef struct {
     volatile uint32_t* gdir_reg;
-    volatile uint32_t* pdir_reg;
+    volatile uint32_t* dr_reg;
+    volatile uint32_t* psr_reg;
     uint32_t mask;
 } PinInfo;
 
 // Static pin info array
 static const PinInfo pinInfo[] = {
     // Arduino pins 0-17 (common SPI/Parallel display pins used in your code)
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  0) },  // Pin 0
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  1) },  // Pin 1
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  2) },  // Pin 2
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  3) },  // Pin 3
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  4) },  // Pin 4
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  5) },  // Pin 5
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  6) },  // Pin 6
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  7) },  // Pin 7
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  8) },  // Pin 8
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U <<  9) },  // Pin 9
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 10) },  // Pin 10
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 11) },  // Pin 11
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 12) },  // Pin 12
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 13) },  // Pin 13
-    { &GPIO2_GDIR, &GPIO2_PDIR, (1U <<  0) },  // Pin 14 (GPIO2_IO00)
-    { &GPIO2_GDIR, &GPIO2_PDIR, (1U <<  1) },  // Pin 15 (GPIO2_IO01)
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 14) },  // Pin 16
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 15) },  // Pin 17
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 16) },  // Pin 18
-    { &GPIO1_GDIR, &GPIO1_PDIR, (1U << 17) },  // Pin 19
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  0) },  // Pin 0
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  1) },  // Pin 1
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  2) },  // Pin 2
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  3) },  // Pin 3
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  4) },  // Pin 4
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  5) },  // Pin 5
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  6) },  // Pin 6
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  7) },  // Pin 7
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  8) },  // Pin 8
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U <<  9) },  // Pin 9
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 10) },  // Pin 10
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 11) },  // Pin 11
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 12) },  // Pin 12
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 13) },  // Pin 13
+    { &GPIO2_GDIR, &GPIO2_DR, &GPIO2_PSR, (1U <<  0) },  // Pin 14 (GPIO2_IO00)
+    { &GPIO2_GDIR, &GPIO2_DR, &GPIO2_PSR, (1U <<  1) },  // Pin 15 (GPIO2_IO01)
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 14) },  // Pin 16
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 15) },  // Pin 17
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 16) },  // Pin 18
+    { &GPIO1_GDIR, &GPIO1_DR, &GPIO1_PSR, (1U << 17) },  // Pin 19
 };
 
 // ============================================================
@@ -95,7 +97,7 @@ static void configure_gpio_input_pull_down(int arduino_pin) {
     volatile uint32_t* mux_ctrl;
     uint32_t gpio_pin;
     
-    if (info->pdir_reg == &GPIO1_PDIR) {
+    if (info->dr_reg == &GPIO1_DR) {
         // GPIO1: pins 0-31
         gpio_pin = __builtin_ctz(info->mask);
         mux_ctrl = (volatile uint32_t*)(IOMUXC_BASE_ADDR + 0x80BC + (gpio_pin * 4));
@@ -110,7 +112,7 @@ static void configure_gpio_input_pull_down(int arduino_pin) {
     
     // 2. Configure pad control for pull-down
     volatile uint32_t* pad_ctrl;
-    if (info->pdir_reg == &GPIO1_PDIR) {
+    if (info->dr_reg == &GPIO1_DR) {
         pad_ctrl = (volatile uint32_t*)(IOMUXC_BASE_ADDR + 0x82AC + (gpio_pin * 4));
     } else {
         pad_ctrl = (volatile uint32_t*)(IOMUXC_BASE_ADDR + 0x03C0 + (gpio_pin * 4));
@@ -126,8 +128,8 @@ static void configure_gpio_output_pin(int arduino_pin, bool initial_high) {
 
     const PinInfo* info = &pinInfo[arduino_pin];
     uint32_t gpio_pin = __builtin_ctz(info->mask);
-    uint32_t mux_base = info->pdir_reg == &GPIO1_PDIR ? 0x80BC : 0x811C;
-    uint32_t pad_base = info->pdir_reg == &GPIO1_PDIR ? 0x82AC : 0x832C;
+    uint32_t mux_base = info->dr_reg == &GPIO1_DR ? 0x80BC : 0x811C;
+    uint32_t pad_base = info->dr_reg == &GPIO1_DR ? 0x82AC : 0x832C;
 
     // GPIO1 and GPIO2 pad mux registers are contiguous in the RT1060 IOMUXC.
     volatile uint32_t* mux = (volatile uint32_t*)(IOMUXC_BASE_ADDR + mux_base + gpio_pin * 4);
@@ -136,9 +138,9 @@ static void configure_gpio_output_pin(int arduino_pin, bool initial_high) {
     *pad = 0x10B0;
 
     if (initial_high) {
-        *info->pdir_reg |= info->mask;
+        *info->dr_reg |= info->mask;
     } else {
-        *info->pdir_reg &= ~info->mask;
+        *info->dr_reg &= ~info->mask;
     }
     *info->gdir_reg |= info->mask;
 }
@@ -163,15 +165,26 @@ void gpio_configure_output(int pin, bool initial_high) {
     configure_gpio_output_pin(pin, initial_high);
 }
 
+bool gpio_read(int pin) {
+    if (pin < 0 || pin >= (int)(sizeof(pinInfo) / sizeof(pinInfo[0]))) {
+        return false;
+    }
+    return (*pinInfo[pin].psr_reg & pinInfo[pin].mask) != 0;
+}
+
+int gpio_pin_count(void) {
+    return (int)(sizeof(pinInfo) / sizeof(pinInfo[0]));
+}
+
 void gpio_write(int pin, bool high) {
     if (pin < 0 || pin >= (int)(sizeof(pinInfo) / sizeof(pinInfo[0]))) {
         return;
     }
     const PinInfo* info = &pinInfo[pin];
     if (high) {
-        *info->pdir_reg |= info->mask;
+        *info->dr_reg |= info->mask;
     } else {
-        *info->pdir_reg &= ~info->mask;
+        *info->dr_reg &= ~info->mask;
     }
 }
 
@@ -188,10 +201,9 @@ bool isPinConnected(int pin) {
     // Small delay for signal stabilization
     for(volatile int i = 0; i < 1000; i++);
     
-    // Read pin state
-    // If the pin reads HIGH with pull-down, something is pulling it up
-    // This indicates a connected device (SPI display with pull-up, etc.)
-    return (*info->pdir_reg & info->mask) != 0;
+    // Read the pin status register (PSR), not the output data register (DR).
+    // If the pin reads HIGH with pull-down, something is pulling it up.
+    return (*info->psr_reg & info->mask) != 0;
 }
 
 bool i2c_probe_address(uint8_t addr) {

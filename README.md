@@ -68,6 +68,14 @@ FreeARDU_OT_ACCNT/
         ├── uart/               # UART putchar output
         ├── infos/              # Board / build info (infos.h)
         │
+        │ ── Drivers ────────────────────────────────────────
+        ├── drivers/            # Driver registry, hooks, pin driver
+        │   ├── driver.h/.c     # Register / start / stop drivers
+        │   ├── hooks.h/.c      # Startup, shutdown and draw hooks
+        │   ├── drivers.h/.c    # Built-in driver registration
+        │   ├── pin/            # Pin driver (the only code touching GPIO)
+        │   └── display/        # Display controller interface + ILI9341
+        │
         │ ── Graphics ──────────────────────────────────────
         ├── framebuffer/        # Pixel buffer + flush API
         ├── displaydetector/    # Guess connected display type
@@ -82,6 +90,7 @@ FreeARDU_OT_ACCNT/
 | `process/` + `command/` | Runtime / command layer |
 | `panic/` + `hardfault/` | Crash / HardFault path |
 | `hardware/` + `uart/` | Low-level I/O |
+| `drivers/` | Driver registry, hooks, pin and display drivers |
 | `framebuffer/` + `displaydetector/` | Drawing + display probe |
 | `thirdparty/ugui/` | Bundled GUI library (not FreeARDU code) |
 
@@ -121,6 +130,45 @@ FreeARDU.bat monitor
 
 ```
 
+## Drivers and hooks
+
+Every piece of hardware control is a **driver** (`driver_t`) with a `startup()` and a `shutdown()`. Drivers don't run on their own: the system starts and stops them, or your code calls them.
+
+- **Pins**: a driver lists the pins it needs in `pins[]`. The pin driver (`drivers/pin/`) claims them before startup, so two drivers can't drive the same pin. Read and write pins only through `pin_write()` / `pin_read()` / `pin_claim()`.
+- **Hooks** (`drivers/hooks.h`), up to 8 per event:
+  - `hook_on_startup(fn)` / `hook_on_shutdown(fn)`: called with the driver that started or is about to stop.
+  - `hook_on_draw(fn)`: called for every pixel drawn, with `(x, y, color)`. It returns the colour to store, so hooks can chain.
+- **Display controllers** implement `display_ops_t` (`drivers/display/display.h`). The framebuffer picks one from the detected screen. ILI9341 is the only one for now.
+
+```c
+#include "drivers/driver.h"
+#include "drivers/hooks.h"
+
+static uint32_t grayscale(int16_t x, int16_t y, uint32_t c) {
+    (void)x; (void)y;
+    uint8_t g = (uint8_t)(((c >> 16) + (c >> 8 & 0xFF) + (c & 0xFF)) / 3);
+    return ((uint32_t)g << 16) | ((uint32_t)g << 8) | g;
+}
+
+void on_start(const driver_t *drv) { /* drv->name just started */ }
+
+void app_boot(void) {
+    hook_on_startup(on_start);
+    hook_on_draw(grayscale);
+}
+```
+
+A new driver is a `driver_t` with its pins, registered in `drivers_init()`:
+
+```c
+static const int led_pins[] = {13};
+static int led_start(driver_t *self)  { pin_set_output(13, false); return 0; }
+static void led_stop(driver_t *self)  { pin_write(13, false); }
+driver_t led_driver = {"led", led_pins, 1, led_start, led_stop, NULL, DRIVER_STATE_STOPPED};
+```
+
+At boot, `main()` calls `drivers_init()` then `driver_start_all()`. Stopping (the kernel stopping hook, see `memory/memory.h`) calls `driver_stop_all()`, in reverse order.
+
 ## Minimal example
 
 ```cpp
@@ -150,6 +198,7 @@ extern "C" int main() {
 - [x] Add a real GPIO/SPI TFT initialization and framebuffer flush path
 - [ ] Validate the configured pin wiring and µGUI rendering on the target physical display
 - [ ] Add real error handling (timeouts, retries) to screen detection
+- [x] Add a driver system (registry, hooks, pin driver, display controller interface)
 - [ ] Test on at least one second board to validate the claimed portability
 - [ ] Add tests (the `test/` folder is currently empty)
 - [ ] Document the registers and timings used in `Startup.S` so it's genuinely educational, not just functional

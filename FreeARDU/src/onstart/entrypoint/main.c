@@ -10,6 +10,9 @@
 #include "../../bios/bios.h"
 #include "../../process/process.h"
 #include "../../hardware/gpiobaremetal.h"
+#include "../../drivers/drivers.h"
+#include "../../drivers/hooks.h"
+#include "../../memory/memory.h"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -630,8 +633,12 @@ static void manager_task() {
 }
 
 int main() {
-    gpio_init();  // Initialize GPIO subsystem first
+    drivers_init();      // register pin + display drivers
     uart_init();
+
+    // Start drivers (pin first, so others can claim their pins)
+    kernel_register_stopping_hook(driver_stop_all);
+    int failed_drivers = driver_start_all();
     
     // Initialize command system
     command_init();
@@ -661,6 +668,10 @@ int main() {
     uart_puts("Version ");
     uart_puts(END);
     uart_puts("\r\n");
+    if (failed_drivers) {
+        uart_print_uint(failed_drivers);
+        uart_puts(" driver(s) failed to start\r\n");
+    }
     
     #if DEBUG_COMMANDS_ENABLED
         command_register("DUMP_MEMORY", cmd_dump_memory, true);

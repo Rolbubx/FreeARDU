@@ -14,6 +14,13 @@ void gpio_init(void);
 
 void gpio_configure_output(int pin, bool initial_high);
 void gpio_write(int pin, bool high);
+bool gpio_read(int pin);
+
+// Number of GPIO pins exposed by the mapping table
+int gpio_pin_count(void);
+
+// Must match the size of the pin mapping table in gpiobaremetal.cpp
+#define GPIO_PIN_COUNT 20
 
 // Check if a pin is connected (has external pull-up or connected signal)
 // Uses internal pull-down resistor - if pin reads high, something is pulling it up

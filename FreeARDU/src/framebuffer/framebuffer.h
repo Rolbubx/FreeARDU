@@ -1,20 +1,21 @@
-#ifndef DISPLAY_DRIVER_H
-#define DISPLAY_DRIVER_H
+#ifndef FRAMEBUFFER_H
+#define FRAMEBUFFER_H
 
 #include <stdint.h>
 #include "../displaydetector/displaydetector.h"
 #include "../thirdparty/ugui/ugui.h"
+#include "../drivers/driver.h"
 
-// Hardware display driver for FreeARDU
-// Handles low-level display initialization and buffer flushing
+// Pixel buffer + uGUI backend. Drawing goes into the buffer (and through the
+// draw hooks); flush() streams the buffer to the display controller driver.
 class DisplayDriver {
 public:
     DisplayDriver();
-    
-    // Initializes hardware and uGUI
+
+    // Starts the display driver through the driver system (pins, hooks).
     int init();
-    
-    // Flushes the pixel buffer to the actual hardware
+
+    // Streams the pixel buffer to the active display controller
     int flush();
 
     // Accessors
@@ -25,24 +26,21 @@ public:
     // uGUI pixel callback
     static void drawPixelCallback(UG_S16 x, UG_S16 y, UG_COLOR c);
 
+    // Called by the display driver's startup / shutdown
+    int startHardware();
+    void stopHardware();
+
 private:
     void detectSize();
-    int flushSPI();
-    int flushParallel();
-    void initIli9341();
-    void writeCommand(uint8_t command);
-    void writeData(uint8_t data);
-    void writeSpiByte(uint8_t value);
-    static void delay_cycles(uint32_t cycles);
 
     ScreenDetectionResult screenInfo;
     bool initialized;
     unsigned int width;
     unsigned int height;
-    
+
     UG_GUI gui;
 };
 
 extern DisplayDriver display;
 
-#endif // DISPLAY_DRIVER_H
+#endif // FRAMEBUFFER_H

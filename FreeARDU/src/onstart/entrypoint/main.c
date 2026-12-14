@@ -482,6 +482,8 @@ void init_display() {
     display_flush();
 }
 
+static void splash_title(void);
+
 void display_splash() {
     uart_puts("\x1B[2J\x1B[H"); // Clear screen
     uart_puts("  ______               ___    ____  ____  __  __ \r\n");
@@ -542,6 +544,9 @@ void display_splash() {
                     UG_DrawLine(0, 0, (UG_S16)display_get_width(), (UG_S16)display_get_height(), C_RED);
                     UG_DrawLine(0, (UG_S16)display_get_height(), (UG_S16)display_get_width(), 0, C_RED);
                     display_flush();
+#if !FREEARDU_DISPLAY_SIM
+                    splash_title();
+#endif
 #if FREEARDU_DISPLAY_SIM
                     // Simulation demo: a small filled circle with an outline, on a clean screen
                     UG_FillScreen(C_BLACK);
@@ -551,6 +556,8 @@ void display_splash() {
                     bmp_draw(128, 20, sample_bmp, sample_bmp_len);   // embedded BMP (tools/bmp2c.py)
                     display_flush();
 #endif
+                    // Start screen (last frame): title and version
+                    splash_title();
                 } else {
                     // Optional: Panic if FB init is required
                     // kernel_panic("H/0x01", "Framebuffer Initialization Failed");
@@ -637,6 +644,29 @@ static void simulated_task1() {
 static void simulated_task2() {
     uart_puts("Task2: Running...\r\n");
     for (volatile int i = 0; i < 100000; i++) {}
+}
+
+// Draws text horizontally centred on the screen, with its top at y
+static void draw_centered(UG_S16 y, const UG_FONT *font, char *text) {
+    UG_S16 len = 0;
+    while (text[len] != 0) len++;
+    // uGUI leaves 1 px between characters (char_h_space)
+    UG_S16 w = (UG_S16)(len * (font->char_width + 1) - 1);
+    UG_FontSelect(font);
+    UG_PutString((UG_S16)((display_get_width() - w) / 2), y, text);
+}
+
+// Start screen: title and version, centred, on a black screen
+static void splash_title(void) {
+    UG_S16 h = (UG_S16)display_get_height();
+    UG_S16 top = (UG_S16)((h - (26 + 8 + 8)) / 2);   // title + gap + version line
+
+    UG_FillScreen(C_BLACK);
+    UG_SetForecolor(C_WHITE);
+    UG_SetBackcolor(C_BLACK);
+    draw_centered(top, &FONT_16X26, (char*)"FreeARDU");
+    draw_centered((UG_S16)(top + 26 + 8), &FONT_5X8, (char*)"Version : " VERSION);
+    display_flush();
 }
 
 static void manager_task() {

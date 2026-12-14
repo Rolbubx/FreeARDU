@@ -18,4 +18,12 @@
 /* These will be overridden by the driver initialization in FreeARDU */
 #define USE_CONTROLS
 
+/* Fonts: FONT_5X8 is used for text on screen (about 2 KB of flash) */
+#define USE_FONT_5X8
+
+/* Font tables live in flash (read-only data) */
+#ifndef __UG_FONT_DATA
+#define __UG_FONT_DATA const
+#endif
+
 #endif

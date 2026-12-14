@@ -89,6 +89,9 @@ int DisplayDriver::startHardware() {
 #endif
 
     UG_Init(&gui, drawPixelCallback, (UG_S16)width, (UG_S16)height);
+    UG_FontSelect(&FONT_5X8);
+    UG_SetForecolor(C_WHITE);
+    UG_SetBackcolor(C_BLACK);
     UG_FillScreen(C_BLACK);
     initialized = true;
 

@@ -545,6 +545,7 @@ void display_splash() {
                     UG_FillScreen(C_BLACK);
                     UG_FillCircle(160, 120, 40, C_YELLOW);
                     UG_DrawCircle(160, 120, 40, C_RED);
+                    UG_PutString(110, 180, (char*)"FreeARDU");
                     display_flush();
 #endif
                 } else {

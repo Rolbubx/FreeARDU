@@ -11,6 +11,8 @@
 #include "../../process/process.h"
 #include "../../hardware/gpiobaremetal.h"
 #include "../../drivers/drivers.h"
+#include "../../bitmaps/bmp.h"
+#include "../../bitmaps/sample.h"
 #include "../../drivers/hooks.h"
 #include "../../memory/memory.h"
 #include <stdint.h>
@@ -546,6 +548,7 @@ void display_splash() {
                     UG_FillCircle(160, 120, 40, C_YELLOW);
                     UG_DrawCircle(160, 120, 40, C_RED);
                     UG_PutString(110, 180, (char*)"FreeARDU");
+                    bmp_draw(128, 20, sample_bmp, sample_bmp_len);   // embedded BMP (tools/bmp2c.py)
                     display_flush();
 #endif
                 } else {

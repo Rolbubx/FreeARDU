@@ -181,6 +181,23 @@ python3 tools/sim_window.py            # open the window (needs python3-tk)
 
 Frames are sent once per `display_flush()`, not per pixel: one UART message per pixel would be far too slow. The window size is `FREEARDU_DISPLAY_WIDTH/HEIGHT` in `infos/infos.h`.
 
+## Bitmaps (.bmp)
+
+BMP files are embedded in the firmware as C arrays, then drawn pixel by pixel (so draw hooks apply to them too):
+
+```bash
+python3 tools/bmp2c.py assets/logo.bmp   # writes FreeARDU/src/bitmaps/logo.c and .h
+```
+
+```c
+#include "bitmaps/bmp.h"
+#include "bitmaps/logo.h"
+
+bmp_draw(10, 10, logo_bmp, logo_bmp_len);  // top-left corner at (10, 10)
+```
+
+Supported: uncompressed 24 or 32 bit BMP, top-down or bottom-up. Palette, RLE and 8/16 bit files are refused with `BMP_ERR_UNSUPPORTED`. `assets/sample.bmp` is the sample used by the simulation demo.
+
 ## Minimal example
 
 ```cpp

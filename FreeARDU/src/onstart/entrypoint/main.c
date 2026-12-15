@@ -19,6 +19,7 @@
 #include "../../drivers/hooks.h"
 #include "../../memory/memory.h"
 #include "../../clock/clock.h"
+#include "../../topbar/topbar.h"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -532,6 +533,7 @@ static void clock_setup(void) {
 static void idle_hook(void) {
     clock_update();
     cursor_poll();
+    topbar_update();
 }
 
 void clock_print_now(void) {
@@ -807,7 +809,7 @@ int main() {
     // Mouse cursor: drawn over the wallpaper, moved while the shell waits for input
     cursor_init();
     cursor_show();
-    display_flush();
+    topbar_draw();       // grey bar: FreeARDU + clock
     uart_set_idle_hook(idle_hook);
 
     panic_init();

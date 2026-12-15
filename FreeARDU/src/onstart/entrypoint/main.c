@@ -20,6 +20,7 @@
 #include "../../memory/memory.h"
 #include "../../clock/clock.h"
 #include "../../topbar/topbar.h"
+#include "../../clockui/clockui.h"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -651,7 +652,15 @@ void display_splash() {
 
     // Ask for timezone + time before showing the desktop
     clock_init(current_cpu_mhz);
-    clock_setup();
+    if (display_get_width() > 0) {
+        uart_puts("\r\nClock setup: use the on-screen UI (mouse or keyboard).\r\n");
+        clockui_run();
+        uart_puts("Clock set: ");
+        clock_print_now();
+        uart_puts("\r\n");
+    } else {
+        clock_setup();   // no display: text prompts over UART
+    }
 
     // Desktop wallpaper once the splash and loading steps are done
     if (display_get_width() > 0) {

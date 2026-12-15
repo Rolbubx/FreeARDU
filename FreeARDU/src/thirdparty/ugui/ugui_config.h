@@ -20,6 +20,8 @@
 
 /* Fonts: FONT_5X8 is used for text on screen (about 2 KB of flash) */
 #define USE_FONT_5X8
+/* Labels and buttons of the clock setup screen */
+#define USE_FONT_8X12
 /* Large title on the start screen (about 13 KB of flash) */
 #define USE_FONT_16X26
 

@@ -70,17 +70,8 @@ static int clamp(int v, int lo, int hi) {
     return v;
 }
 
-void cursor_poll(void) {
-    mouse_event_t e;
-    int dx = 0, dy = 0;
-    bool moved = false;
-
-    while (mouse_read(&e)) {
-        dx += e.dx;
-        dy += e.dy;
-        moved = true;
-    }
-    if (!moved || sprite_w == 0) return;
+void cursor_move_by(int dx, int dy) {
+    if (sprite_w == 0 || (dx == 0 && dy == 0)) return;
 
     int sw = display_get_width();
     int sh = display_get_height();
@@ -90,4 +81,15 @@ void cursor_poll(void) {
     pos_y = clamp(pos_y + dy, 0, sh - sprite_h);
     cursor_show();
     display_flush();
+}
+
+void cursor_poll(void) {
+    mouse_event_t e;
+    int dx = 0, dy = 0;
+
+    while (mouse_read(&e)) {
+        dx += e.dx;
+        dy += e.dy;
+    }
+    cursor_move_by(dx, dy);
 }

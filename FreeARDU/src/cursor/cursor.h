@@ -22,6 +22,9 @@ void cursor_hide(void);
 // Current tip position, in screen pixels.
 void cursor_get_position(int *x, int *y);
 
+// Moves the cursor by (dx, dy) pixels, clamped to the screen, and flushes.
+void cursor_move_by(int dx, int dy);
+
 // Reads all pending mouse events from the mouse driver, moves the cursor and
 // flushes the display if it moved. Safe to call when no mouse is connected.
 // Called from the UART wait loop (see uart_set_idle_hook).

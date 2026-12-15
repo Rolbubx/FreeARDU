@@ -71,9 +71,9 @@ Asset and tool scripts:
 
 ## Verification
 
-- Host unit tests were written in the session scratchpad and are not in the repo
-  yet (`FreeARDU/test/` is empty). The tests covered the driver system, keyboard,
-  mouse, BMP and cursor. Build them with the repo sources and ASan/UBSan.
+- Host tests: `Claude/scratch_pad/run_tests.sh` (see `Claude/scratch_pad/README.md`).
+  They build the real sources with ASan/UBSan and cover the driver system,
+  keyboard, mouse, BMP, cursor and the sim frame parser.
 - For display changes: run `tools/run_sim.sh`, then `shot` and look at the picture.
 
 ## Not verified on hardware (do not claim they work)

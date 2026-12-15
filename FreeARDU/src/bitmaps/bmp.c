@@ -44,6 +44,10 @@ int bmp_info(const uint8_t *data, size_t size, bmp_info_t *info) {
 }
 
 int bmp_draw(UG_S16 x, UG_S16 y, const uint8_t *data, size_t size) {
+    return bmp_draw_keyed(x, y, data, size, BMP_NO_COLOR_KEY);
+}
+
+int bmp_draw_keyed(UG_S16 x, UG_S16 y, const uint8_t *data, size_t size, uint32_t key) {
     bmp_info_t info;
     int rc = bmp_info(data, size, &info);
     if (rc != BMP_OK) return rc;
@@ -57,6 +61,7 @@ int bmp_draw(UG_S16 x, UG_S16 y, const uint8_t *data, size_t size) {
         for (uint32_t col = 0; col < info.width; col++) {
             const uint8_t *px = line + col * bytes;   // stored as B, G, R (, A)
             UG_COLOR c = ((UG_COLOR)px[2] << 16) | ((UG_COLOR)px[1] << 8) | (UG_COLOR)px[0];
+            if (key != BMP_NO_COLOR_KEY && c == key) continue;   // transparent
             UG_DrawPixel((UG_S16)(x + col), (UG_S16)(y + row), c);
         }
     }

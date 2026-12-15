@@ -57,9 +57,16 @@ void uart_print_hex(unsigned int value) {
     uart_puts(buffer);
 }
 
+static void (*idle_hook)(void) = 0;
+
+void uart_set_idle_hook(void (*fn)(void)) {
+    idle_hook = fn;
+}
+
 char uart_getc() {
     while (!(LPUART1_STAT & (1 << 21))) {
         // wait until RDRF (data available)
+        if (idle_hook) idle_hook();
     }
     return (char)(LPUART1_DATA & 0xFF);
 }

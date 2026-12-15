@@ -165,3 +165,20 @@ extern "C" int display_get_width(void) {
 extern "C" int display_get_height(void) {
     return display.getHeight();
 }
+
+// ============================================================
+// Raw pixel access for the C API (see framebufferapi.h)
+// ============================================================
+
+extern "C" int display_get_pixel(int x, int y, unsigned int *color) {
+    if (!color || x < 0 || y < 0 || x >= display.getWidth() || y >= display.getHeight()) return -1;
+    Pixel p = pixels[y][x];
+    *color = ((unsigned int)p.r << 16) | ((unsigned int)p.g << 8) | (unsigned int)p.b;
+    return 0;
+}
+
+extern "C" int display_put_pixel_raw(int x, int y, unsigned int color) {
+    if (x < 0 || y < 0 || x >= display.getWidth() || y >= display.getHeight()) return -1;
+    pixels[y][x] = { (uint8_t)((color >> 16) & 0xFF), (uint8_t)((color >> 8) & 0xFF), (uint8_t)(color & 0xFF) };
+    return 0;
+}

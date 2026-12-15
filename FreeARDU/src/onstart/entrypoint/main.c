@@ -14,6 +14,8 @@
 #include "../../bitmaps/bmp.h"
 #include "../../bitmaps/sample.h"
 #include "../../bitmaps/wallpaper.h"
+#include "../../bitmaps/cursor.h"
+#include "../../cursor/cursor.h"
 #include "../../drivers/hooks.h"
 #include "../../memory/memory.h"
 #include <stdint.h>
@@ -745,6 +747,13 @@ int main() {
     }
 
     display_splash();
+
+    // Mouse cursor: drawn over the wallpaper, moved while the shell waits for input
+    cursor_init();
+    cursor_show();
+    display_flush();
+    uart_set_idle_hook(cursor_poll);
+
     panic_init();
     
     // Initialize BIOS

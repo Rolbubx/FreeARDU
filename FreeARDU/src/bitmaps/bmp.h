@@ -30,8 +30,15 @@ typedef struct {
 // Reads and checks the header. Returns BMP_OK or an error code.
 int bmp_info(const uint8_t *data, size_t size, bmp_info_t *info);
 
+// Colour values are 0xRRGGBB, so this value can never be a real colour key.
+#define BMP_NO_COLOR_KEY 0xFFFFFFFFu
+
 // Draws the image with its top-left corner at (x, y). Returns BMP_OK or an error code.
 int bmp_draw(UG_S16 x, UG_S16 y, const uint8_t *data, size_t size);
+
+// Same as bmp_draw, but pixels whose colour equals `key` are skipped, so the
+// background shows through. Pass BMP_NO_COLOR_KEY to draw every pixel.
+int bmp_draw_keyed(UG_S16 x, UG_S16 y, const uint8_t *data, size_t size, uint32_t key);
 
 #ifdef __cplusplus
 }

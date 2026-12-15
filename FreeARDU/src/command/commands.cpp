@@ -36,7 +36,13 @@ void CommandCallbacks::version(const char* args) { (void)args; uart_puts("v2.0\r
 void CommandCallbacks::uptime(const char* args) { (void)args; uart_puts("Uptime: OK\r\n"); }
 void CommandCallbacks::cpuinfo(const char* args) { (void)args; uart_puts("CPU: simulated\r\n"); }
 void CommandCallbacks::memstat(const char* args) { (void)args; uart_puts("Mem: OK\r\n"); }
-void CommandCallbacks::date(const char* args) { (void)args; uart_puts(__DATE__ " " __TIME__ "\r\n"); }
+extern "C" void clock_print_now(void);
+extern "C" bool clock_is_set(void);
+void CommandCallbacks::date(const char* args) {
+    (void)args;
+    if (clock_is_set()) { clock_print_now(); uart_puts("\r\n"); }
+    else uart_puts(__DATE__ " " __TIME__ "\r\n");
+}
 
 void CommandCallbacks::ls(const char* args) {
     (void)args; uart_puts("Components: uart1, fb0, cpu, bios\r\n");

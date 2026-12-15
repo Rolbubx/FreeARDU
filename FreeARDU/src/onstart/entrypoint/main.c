@@ -18,6 +18,7 @@
 #include "../../cursor/cursor.h"
 #include "../../drivers/hooks.h"
 #include "../../memory/memory.h"
+#include "../../clock/clock.h"
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -487,6 +488,57 @@ void init_display() {
 
 static void splash_title(void);
 
+
+// ============================================================
+// First-boot clock setup: timezone + local time
+// ============================================================
+static void print_2d(unsigned int v) {
+    if (v < 10) uart_putc('0');
+    uart_print_uint(v);
+}
+
+static void clock_setup(void) {
+    char buf[32];
+    int16_t offset = 0;
+    clock_time_t t;
+
+    uart_puts("\r\n=== Clock setup ===\r\n");
+
+    for (;;) {
+        uart_puts("Timezone (UTC offset, e.g. UTC+1, -5, +5:30): ");
+        uart_read_line(buf, sizeof(buf));
+        if (clock_parse_offset(buf, &offset)) break;
+        uart_puts("Invalid timezone, try again.\r\n");
+    }
+    for (;;) {
+        uart_puts("Local time (HH:MM or HH:MM:SS): ");
+        uart_read_line(buf, sizeof(buf));
+        if (clock_parse_time(buf, &t)) break;
+        uart_puts("Invalid time, try again.\r\n");
+    }
+
+    clock_set(t.hour, t.minute, offset);
+
+    int a = offset < 0 ? -offset : offset;
+    uart_puts("Clock set: ");
+    print_2d(t.hour); uart_putc(':'); print_2d(t.minute); uart_putc(':'); print_2d(t.second);
+    uart_puts(" (UTC");
+    uart_putc(offset < 0 ? '-' : '+');
+    uart_print_uint((unsigned int)(a / 60));
+    if (a % 60) { uart_putc(':'); print_2d((unsigned int)(a % 60)); }
+    uart_puts(")\r\n");
+}
+
+static void idle_hook(void) {
+    clock_update();
+    cursor_poll();
+}
+
+void clock_print_now(void) {
+    clock_time_t t = clock_now();
+    print_2d(t.hour); uart_putc(':'); print_2d(t.minute); uart_putc(':'); print_2d(t.second);
+}
+
 void display_splash() {
     uart_puts("\x1B[2J\x1B[H"); // Clear screen
     uart_puts("  ______               ___    ____  ____  __  __ \r\n");
@@ -594,6 +646,10 @@ void display_splash() {
 
     uart_puts("\r\n[ 100% ] Initialization Complete. READY.\r\n");
     uart_puts("\r\nWelcome to FreeARDU DOSUart mode. Type HELP for commands.\r\n");
+
+    // Ask for timezone + time before showing the desktop
+    clock_init(current_cpu_mhz);
+    clock_setup();
 
     // Desktop wallpaper once the splash and loading steps are done
     if (display_get_width() > 0) {
@@ -752,7 +808,7 @@ int main() {
     cursor_init();
     cursor_show();
     display_flush();
-    uart_set_idle_hook(cursor_poll);
+    uart_set_idle_hook(idle_hook);
 
     panic_init();
     

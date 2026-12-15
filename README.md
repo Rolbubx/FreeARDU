@@ -176,10 +176,12 @@ At boot, `main()` calls `drivers_init()` then `driver_start_all()`. Stopping (th
 The `mimxrt1060_evk_sim` PlatformIO env builds the firmware with `FREEARDU_DISPLAY_SIM=1`. Then the display is a simulated screen: each flushed frame goes out over the UART, and `tools/sim_window.py` opens a window on your computer to show it. The rest of the firmware runs unchanged under Renode.
 
 ```bash
-pio run -e mimxrt1060_evk_sim          # build the simulation firmware
-renode Renode_sim.resc                 # run it; UART is exposed on port 3456
-python3 tools/sim_window.py            # open the window (needs python3-tk)
+RENODE=/path/to/renode tools/run_sim.sh        # build, then start the virtual screen, the window and Renode
+tools/run_sim.sh shot screen.png               # save a picture of the screen
+tools/run_sim.sh stop                          # stop everything
 ```
+
+The script needs `Xvfb` (or a real display), `python3-tk`, and Renode. Without a display it fails at the window step. The frames go to the pseudo-terminal `/tmp/freeardu-display`, which Renode creates.
 
 Frames are sent once per `display_flush()`, not per pixel: one UART message per pixel would be far too slow. The window size is `FREEARDU_DISPLAY_WIDTH/HEIGHT` in `infos/infos.h`.
 
